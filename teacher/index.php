@@ -1,0 +1,6 @@
+<?php
+require_once __DIR__.'/../app/db.php';require_once __DIR__.'/../app/helpers.php';require_once __DIR__.'/../app/layout.php';
+$pdo=db();$qc=$pdo->query('SELECT COUNT(*) c FROM questions WHERE is_active=1')->fetch()['c'];$qs=$pdo->query('SELECT COUNT(*) c FROM quiz_sets WHERE is_active=1')->fetch()['c'];$rooms=$pdo->query('SELECT * FROM rooms ORDER BY id DESC LIMIT 10')->fetchAll();page_header('Teacher Dashboard');
+?>
+<h1 class="fw-bold mb-4">แดชบอร์ดครู</h1><div class="row g-3 mb-4"><div class="col-md-4"><div class="card p-4"><h2><?=h($qc)?></h2><div>คำถามในคลัง</div></div></div><div class="col-md-4"><div class="card p-4"><h2><?=h($qs)?></h2><div>ชุดข้อสอบ</div></div></div><div class="col-md-4"><div class="card p-4"><a class="btn btn-success btn-lg" href="<?=h(urlp('teacher/rooms.php'))?>">เปิดห้องสอบใหม่</a></div></div></div>
+<div class="card p-4"><h3>ห้องล่าสุด</h3><table class="table"><thead><tr><th>PIN</th><th>ชื่อ</th><th>สถานะ</th><th>เวลา</th><th></th></tr></thead><tbody><?php foreach($rooms as $r): ?><tr><td><?=h($r['pin'])?></td><td><?=h($r['title'])?></td><td><?=h($r['status'])?></td><td><?=h($r['created_at'])?></td><td><a class="btn btn-sm btn-outline-primary" href="<?=h(urlp('teacher/room.php?pin='.$r['pin']))?>">เปิด</a></td></tr><?php endforeach; ?></tbody></table></div><?php page_footer(); ?>

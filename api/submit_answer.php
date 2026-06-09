@@ -1,0 +1,6 @@
+<?php
+require_once __DIR__.'/../app/db.php'; require_once __DIR__.'/../app/helpers.php';
+$in=json_decode(file_get_contents('php://input'),true)?:$_POST;$pin=$in['pin']??'';$studentId=(int)($in['student_id']??0);$sel=$in['selected_option']??'';if(!in_array($sel,['A','B','C','D'],true)) json_out(['ok'=>false,'error'=>'bad option']);
+$pdo=db();$st=$pdo->prepare('SELECT * FROM rooms WHERE pin=?');$st->execute([$pin]);$room=$st->fetch();if(!$room||$room['status']!=='question') json_out(['ok'=>false,'error'=>'room not active']);
+$q=$pdo->prepare('SELECT q.* FROM room_questions rq JOIN questions q ON q.id=rq.question_id WHERE rq.room_id=? AND rq.sort_order=?');$q->execute([$room['id'],$room['current_index']]);$question=$q->fetch();if(!$question) json_out(['ok'=>false,'error'=>'no question']);
+$correct=($sel===$question['correct_option'])?1:0;$st=$pdo->prepare('INSERT INTO answers(room_id,student_id,question_id,selected_option,is_correct,response_ms) VALUES(?,?,?,?,?,0) ON DUPLICATE KEY UPDATE selected_option=VALUES(selected_option),is_correct=VALUES(is_correct),answered_at=CURRENT_TIMESTAMP');$st->execute([$room['id'],$studentId,$question['id'],$sel,$correct]);json_out(['ok'=>true,'is_correct'=>(bool)$correct]);
